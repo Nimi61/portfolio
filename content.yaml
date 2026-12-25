@@ -83,7 +83,7 @@ projects:
     phone_screen: phone-screen.png
     phone_screen_after: phone-screen-after.png
     phone_button: [147, 989, 786, 138]
-    link: https://github.com/Nimi61/android-qr-kali-lab/tree/main/android-qr-kali-lab
+    link: https://github.com/Nimi61/android-qr-kali-lab
 
   - name: Groundwater health risk study
     status: Final year research
