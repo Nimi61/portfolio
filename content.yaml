@@ -97,6 +97,17 @@ projects:
       - "What carries over to security: careful evidence, scoring risk, and writing it up clearly."
     link: ""
 
+  - name: Self-pentest and hardening
+    status: nmap, ffuf, Nikto, Sigma
+    summary: I tested a local copy of this site, caught the activity in the logs, and fixed what I found. Active testing stayed on an isolated copy; the live site got only ordinary requests.
+    picture: window
+    details:
+      - Tested a local copy with nmap, ffuf and Nikto; all six security headers held and no private files were exposed.
+      - Found one weakness - the auto GitHub list trusted the link each repo reported, so a tampered response could place an unexpected link. Fixed to allow only github.com addresses.
+      - Confirmed the content security policy blocks injected scripts and stops the page being framed.
+      - Wrote Sigma and SPL detection rules that flagged the test run and stayed quiet during normal browsing.
+    link: https://github.com/Nimi61/portfolio/blob/main/docs/self-pentest.md
+
   - name: This website
     status: JavaScript and three.js
     summary: A 3D site with strict security headers and no trackers.
@@ -130,6 +141,7 @@ education:
     place: Federal University Oye-Ekiti
     dates: April 2026
     points:
+      - Changed career into cybersecurity after this degree.
       - Geological field training in Lokoja, Kogi State.
       - Seminar on the environmental effects, causes and mitigation of mining tailings.
       - NYSC 2026 Batch C Stream II.
