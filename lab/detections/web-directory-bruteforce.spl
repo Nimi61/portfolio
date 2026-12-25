@@ -1,0 +1,5 @@
+index=web sourcetype=access_combined status IN (403, 404, 429)
+| bin _time span=1m
+| stats count AS errors, dc(uri_path) AS unique_paths, values(useragent) AS agents BY _time, clientip
+| where errors >= 40
+| sort - errors

@@ -1,0 +1,35 @@
+title: Web Client Error Response
+id: 5d0f3c52-0c0e-4b6e-9a53-2f1f4b7d8a01
+name: web_client_error
+status: experimental
+description: Base rule. A single 403, 404 or 429 is normal, so alert only through the correlation below.
+logsource:
+  category: webserver
+detection:
+  selection:
+    sc-status:
+      - 403
+      - 404
+      - 429
+  condition: selection
+level: informational
+---
+title: Directory Brute Force From One Source
+id: 8a7b1d64-6f0a-4c39-b1b4-93f6f7e2c502
+status: experimental
+description: Many client errors from one source in a minute, typical of ffuf or similar tools.
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003
+correlation:
+  type: event_count
+  rules:
+    - web_client_error
+  group-by:
+    - c-ip
+  timespan: 1m
+  condition:
+    gte: 40
+falsepositives:
+  - Crawlers following many dead links
+level: medium
