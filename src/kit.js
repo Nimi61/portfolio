@@ -32,6 +32,7 @@ export function frame(camera, box, halfW, halfH, lift = 0.42) {
   camera.position.set(0, far * Math.sin(angle), far * Math.cos(angle));
   camera.lookAt(0, 0, 0);
   camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true); // Labels and taps read the camera before the next draw.
   return reach;
 }
 
