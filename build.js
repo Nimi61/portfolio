@@ -140,7 +140,7 @@ const stage = (label) => when(layers.length, `<div class="stage" data-stage data
 const demo = when(c.demo, `<section id="demo" class="demo" hidden>
 <div class="demo-text">
   <h2>${heading("demo", "Set off an alert")}</h2>
-  <p>Fail five logins in ten seconds and see what a SOC analyst sees.</p>
+  <p>Fail five logins in ten seconds. The panel reacts the way a simple SIEM rule would.</p>
 </div>
   ${stage("The same block. Failed logins land on the second layer, which lights up when the rule matches.")}
   <div class="panel">

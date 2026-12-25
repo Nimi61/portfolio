@@ -10,24 +10,24 @@
 
 name: Aboderin Oluwapelumi Favour
 role: Information Security Intern at BlueBulb
-intro: Geology taught me to read evidence layer by layer. Now I'm learning to do that with security logs, by building my own SIEM. I'm aiming for a SOC analyst role.
-now: Rebuilding TRYME so each step, from collecting logs to responding, works on its own.
+intro: I'm a geology graduate who moved into cybersecurity. Right now I'm building my own SIEM, TRYME, and learning how to work through alerts properly. I want a junior SOC analyst role.
+now: Reorganising TRYME into separate layers, from log collection through to response.
 
 # The headings on the page.
 headings:
   now: Working on now
-  demo: Can you trip the alarm?
+  demo: "Try it: fail a few logins"
   projects: Projects
   skills: Skills, and where I used them
   path: From geology to security
   certificates: Certificates and badges
-  contact: Looking for a junior SOC analyst?
+  contact: Get in touch
 
 # The 3D block. One name per layer, top to bottom, 3 to 6 of them.
 # The second layer is the one that catches failed logins in the demo.
 # To turn the 3D off, write:  layers: []
 layers: [Collect logs, Match rules, Spot odd behaviour, Respond]
-layers_caption: This is TRYME, the SIEM I'm building. Each layer has one job. Drag to turn it.
+layers_caption: TRYME is the SIEM I'm building. Each layer handles one part of the pipeline. Drag it around.
 
 # The interactive login demo. Change to false to hide it.
 demo: true
@@ -52,7 +52,7 @@ website: https://portfolio-eta-olive-g0pz76hm1h.vercel.app
 projects:
   - name: TRYME
     status: Under construction
-    summary: A SIEM I am building to collect logs, detect suspicious behaviour and help respond to it.
+    summary: A SIEM I'm building from scratch. Still early, but the aim is log collection, detection and response in one place.
     picture: siem
     details:
       - "Planned layers: collect and normalise logs, match them against correlation rules, spot unusual behaviour and known bad indicators, then respond by policy."
@@ -61,7 +61,7 @@ projects:
 
   - name: Android QR Kali Lab
     status: Python, PyQt5, OpenCV and ADB
-    summary: See and control an Android phone from a Kali Linux desktop. The program mirrors the phone's screen and turns mouse clicks into taps.
+    summary: Mirrors an Android phone on a Kali Linux desktop and lets you control it with the mouse. Written in Python.
     picture: phone
     details:
       - Mirrors the screen by asking the phone for a fresh picture every 0.4 seconds over ADB.
@@ -94,12 +94,12 @@ projects:
       - Scored each site with the Water Quality Index, from excellent to unsuitable for drinking.
       - Estimated long-term health risk with Chronic Daily Intake, Hazard Index and Cancer Risk models.
       - Identified chromium, nickel and arsenic as the main concerns at specific locations.
-      - "What carries over to security: careful evidence, scoring risk, and writing it up clearly."
+      - "What carries over to security: handling evidence carefully and writing it up so someone else can follow it."
     link: ""
 
   - name: Self-pentest and hardening
     status: nmap, ffuf, Nikto, Sigma
-    summary: I tested a local copy of this site, caught the activity in the logs, and fixed what I found. Active testing stayed on an isolated copy; the live site got only ordinary requests.
+    summary: I scanned a local copy of this site, checked that the logs picked up the scans, and fixed the one problem I found. The scanning stayed on the local copy, never the live site.
     picture: window
     details:
       - Tested a local copy with nmap, ffuf and Nikto; all six security headers held and no private files were exposed.
@@ -110,7 +110,7 @@ projects:
 
   - name: This website
     status: JavaScript and three.js
-    summary: A 3D site with strict security headers and no trackers.
+    summary: Built by hand with three.js. Strict security headers, no trackers, no analytics.
     picture: window
     details:
       - A content security policy blocks any script that is not part of the site.
