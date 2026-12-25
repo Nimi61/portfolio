@@ -5,7 +5,20 @@ const tap = document.getElementById("tap");
 if (tap) {
   const [win, phone, dot, status, steps, slider] = ["tap-window", "tap-phone", "tap-dot", "tap-status", "tap-steps", "tap-width"].map((id) => document.getElementById(id));
   const picture = win.querySelector("img");
-  const DEVICE_W = 1080, DEVICE_H = 1920;
+  const [DEVICE_W, DEVICE_H] = tap.dataset.device.split(",").map(Number);
+  const button = tap.dataset.button ? tap.dataset.button.split(",").map(Number) : null;
+  const [screen, after] = phone.querySelectorAll("img");
+  const shots = [screen.src, after?.src];
+  let timer = 0;
+  // The phone page answers only when the tap lands on its button.
+  const answer = (paired) => {
+    if (!after) return;
+    picture.src = shots[Number(paired)];
+    screen.hidden = paired;
+    after.hidden = !paired;
+    document.dispatchEvent(new CustomEvent("phone-changed", { detail: paired }));
+    if (paired) status.textContent = "The phone is paired.";
+  };
   tap.hidden = false;
   const full = win.offsetWidth;
 
@@ -19,6 +32,8 @@ if (tap) {
     const spot = mapClick(x, y, labelW, labelH, picW, picH, DEVICE_W, DEVICE_H);
     document.dispatchEvent(new CustomEvent("tapped", { detail: spot }));
     dot.hidden = true;
+    clearTimeout(timer);
+    answer(false);
     if (!spot) {
       status.textContent = "Click inside the mirrored screen to tap.";
       steps.textContent = "That click landed on the empty space, so nothing is sent.";
@@ -26,8 +41,11 @@ if (tap) {
     }
     const side = Math.round((labelW - picW) / 2), above = Math.round((labelH - picH) / 2);
     const space = side >= above ? `${side} pixels of space at the side` : `${above} pixels of space at the top`;
-    status.textContent = `adb shell input tap ${spot[0]} ${spot[1]}`;
-    steps.textContent = `Clicked at ${Math.round(x)}, ${Math.round(y)}. Removed ${space}, then scaled up to ${DEVICE_W} x ${DEVICE_H}.`;
+    const command = `adb shell input tap ${spot[0]} ${spot[1]}`;
+    status.textContent = command;
+    const [bx, by, bw, bh] = button ?? [];
+    if (button && spot[0] >= bx && spot[0] < bx + bw && spot[1] >= by && spot[1] < by + bh) timer = setTimeout(() => answer(true), 700);
+    steps.textContent = `Sent ${command}. Clicked at ${Math.round(x)}, ${Math.round(y)}. Removed ${space}, then scaled up to ${DEVICE_W} x ${DEVICE_H}.`;
     dot.style.left = `${(spot[0] / DEVICE_W) * 100}%`;
     dot.style.top = `${(spot[1] / DEVICE_H) * 100}%`;
     requestAnimationFrame(() => { dot.hidden = false; });
@@ -42,7 +60,7 @@ if (tap) {
   win.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    press(win.clientWidth / 2, win.clientHeight / 2);
+    press(win.clientWidth / 2, win.clientHeight * (button ? (button[1] + button[3] / 2) / DEVICE_H : 0.5));
   });
   layout();
   // The 3D window sends its clicks here.

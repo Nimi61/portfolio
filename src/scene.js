@@ -16,6 +16,12 @@ const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, power
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = PCFShadowMap;
 renderer.autoClear = false;
+renderer.setClearColor("#000000", 0);
+// The canvas covers the page, so it is shown only while it has something to draw.
+canvas.style.visibility = "hidden";
+let lost = false;
+canvas.addEventListener("webglcontextlost", () => { lost = true; canvas.style.visibility = "hidden"; document.documentElement.classList.remove("has-3d"); });
+canvas.addEventListener("webglcontextrestored", () => { lost = false; });
 document.body.append(world);
 
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -34,8 +40,8 @@ document.fonts?.ready.then(remeasure);
 
 function tick(now) {
   requestAnimationFrame(tick);
-  if (document.hidden) { last = now; return; }
-  const dt = Math.min((now - last) / 1000, 0.05);
+  if (document.hidden || lost) { last = now; return; }
+  const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
   last = now;
   const high = Math.max(innerHeight, canvas.clientHeight);
   if (width !== document.documentElement.clientWidth || height !== high) {
@@ -50,6 +56,7 @@ function tick(now) {
   canvas.style.transform = labelBox.style.transform = `translateY(${scrollY}px)`;
 
   renderer.setScissorTest(false);
+  renderer.setClearColor("#000000", 0);
   renderer.clear();
   renderer.setScissorTest(true);
   let busy = false;
@@ -67,6 +74,7 @@ function tick(now) {
     renderer.shadowMap.enabled = Boolean(view.shadows);
     renderer.render(view.scene, view.camera);
   }
+  canvas.style.visibility = busy ? "visible" : "hidden";
   document.documentElement.classList.add("has-3d");
 
   // On slower phones, draw with less detail instead of stuttering.

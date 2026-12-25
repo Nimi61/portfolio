@@ -9,6 +9,7 @@ Everything on the site comes from [`content.yaml`](content.yaml).
 | Add a skill | In `content.yaml`, find `skills:` and type it inside the square brackets, after a comma |
 | Add a project | Under `projects:`, copy a block and change the words |
 | Add screenshots | Upload them to `files`, then list them under that project's `images:` |
+| Show my own phone in the demo | Upload a screenshot to `files` and put its name in `phone_screen:` under Android QR Kali Lab |
 | Add a certificate | Under `certifications:`, copy the block. Upload its badge to `files` |
 | Add a job | Under `experience:`, copy a block |
 | Update what I'm working on | Change the `now:` line |

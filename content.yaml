@@ -9,15 +9,25 @@
 #   - If your text contains a colon followed by a space, put the text in "double quotes".
 
 name: Aboderin Oluwapelumi Favour
-role: Information Security Intern
-intro: I trained as a geologist and moved into security. I'm building my own SIEM and working toward a SOC analyst role.
-now: Reorganising TRYME, my SIEM, into clear layers from log collection to response.
+role: Information Security Intern at BlueBulb
+intro: Geology taught me to read evidence layer by layer. Now I'm learning to do that with security logs, by building my own SIEM. I'm aiming for a SOC analyst role.
+now: Rebuilding TRYME so each step, from collecting logs to responding, works on its own.
+
+# The headings on the page.
+headings:
+  now: Working on now
+  demo: Can you trip the alarm?
+  projects: Projects
+  skills: Skills, and where I used them
+  path: From geology to security
+  certificates: Certificates and badges
+  contact: Looking for a junior SOC analyst?
 
 # The 3D block. One name per layer, top to bottom, 3 to 6 of them.
 # The second layer is the one that catches failed logins in the demo.
 # To turn the 3D off, write:  layers: []
 layers: [Collect logs, Match rules, Spot odd behaviour, Respond]
-layers_caption: I read rock layers before I read logs. This is TRYME, my SIEM, as a block of them. Drag to turn it.
+layers_caption: This is TRYME, the SIEM I'm building. Each layer has one job. Drag to turn it.
 
 # The interactive login demo. Change to false to hide it.
 demo: true
@@ -61,12 +71,18 @@ projects:
       - Five unit tests cover the click calculation.
     images:
       - file: android-mirror.png
-        caption: The mirror window, showing a test screen. The status line confirms the tap it sent.
+        caption: The mirror window, showing the phone page after a click on Pair with Kali.
       - file: android-qr.png
         caption: The pairing code shown when the program starts.
       - file: android-pair.png
         caption: The pairing page on the phone, after pairing.
     demo: tap
+    # The phone picture used in the demo. To use your own, upload a full screenshot
+    # from your phone or emulator to the files folder, put its name here,
+    # and delete the two lines below it.
+    phone_screen: phone-screen.png
+    phone_screen_after: phone-screen-after.png
+    phone_button: [147, 989, 786, 138]
     link: https://github.com/Nimi61/android-qr-kali-lab/tree/main/android-qr-kali-lab
 
   - name: Groundwater health risk study

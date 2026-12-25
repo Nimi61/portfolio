@@ -14,6 +14,7 @@ const url = (v, field) => {
   if (!/^https:\/\/\S+$/.test(v)) stop(`"${field}" must be a full address starting with https://`);
   return esc(v);
 };
+const heading = (key, usual) => esc(c.headings?.[key] || usual);
 const when = (test, html) => (test ? html : "");
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 
@@ -38,25 +39,42 @@ const upload = (name) => {
   return `/${esc(name)}`;
 };
 
-const demos = {
-  tap: `<div class="tap" id="tap" hidden>
-    <div class="tap-text"><h4>Try the click calculation</h4>
-      <p>Tap or click the picture in the desktop window. This uses the same calculation as the Python program, rewritten in JavaScript.</p>
+// Width and height of a PNG or JPEG in the files folder.
+const sizeOf = (name) => {
+  const d = readFileSync(`files/${name}`);
+  if (d.readUInt32BE(0) === 0x89504e47) return [d.readUInt32BE(16), d.readUInt32BE(20)];
+  for (let i = 2; i < d.length - 9; i += 2 + d.readUInt16BE(i + 2)) {
+    if (d[i] === 0xff && d[i + 1] >= 0xc0 && d[i + 1] <= 0xc3) return [d.readUInt16BE(i + 7), d.readUInt16BE(i + 5)];
+  }
+  return stop(`could not read the size of ${name}. Use a PNG or JPEG screenshot.`);
+};
+
+const tapDemo = (p) => {
+  if (!p.phone_screen) stop(`the tap demo for "${p.name}" needs a phone_screen picture.`);
+  const before = upload(p.phone_screen), after = p.phone_screen_after ? upload(p.phone_screen_after) : "";
+  const [w, h] = sizeOf(p.phone_screen);
+  return `<div class="tap" id="tap" data-device="${w},${h}" data-button="${after ? list(p.phone_button).map(Number).join(",") : ""}" hidden>
+    <div class="tap-text"><h4>${after ? "Pair the phone yourself" : "Tap the phone from the desktop"}</h4>
+      <p>${after ? "Press the green button in the desktop window. The click is sent to the phone, using" : "Tap the picture in the desktop window. It lands on the phone, using"} the same calculation as the Python program, rewritten in JavaScript.</p>
       <label>Window width <input type="range" id="tap-width" min="200" max="340" value="300"></label>
       <p id="tap-status" class="tap-status" role="status">Waiting for a click.</p>
       <p id="tap-steps" class="meta"></p></div>
-    <div class="tap-3d" data-model="devices" tabindex="0" role="button" aria-label="A desktop window and a phone in 3D. Press Enter to tap the middle of the window."></div>
+    <div class="tap-3d" data-model="devices" tabindex="0" role="button" aria-label="A desktop window and a phone in 3D. Press Enter to send a tap."></div>
     <div class="tap-screens">
-      <figure><div id="tap-window" tabindex="0" role="button" aria-label="Desktop window. Press Enter to tap the middle."><img src="/test-screen.png" alt="" draggable="false"></div><figcaption>Desktop window</figcaption></figure>
-      <figure><div id="tap-phone"><img src="/test-screen.png" alt=""><i id="tap-dot" hidden></i></div><figcaption>Phone</figcaption></figure>
+      <figure><div id="tap-window" tabindex="0" role="button" aria-label="Desktop window. Press Enter to send a tap."><img src="${before}" alt="" draggable="false"></div><figcaption>Desktop window</figcaption></figure>
+      <figure><div id="tap-phone"><img src="${before}" alt="">${when(after, `<img id="tap-after" src="${after}" alt="" hidden>`)}<i id="tap-dot" hidden></i></div><figcaption>Phone</figcaption></figure>
     </div>
-  </div>`,
-  headers: `<div class="headers"><button type="button" class="button" id="headers-check">Check this site's security headers</button><ul id="headers-list" aria-live="polite"></ul></div>`,
+  </div>`;
+};
+
+const demos = {
+  tap: tapDemo,
+  headers: () => `<div class="headers"><button type="button" class="button" id="headers-check">Check this site's security headers</button><ul id="headers-list" aria-live="polite"></ul></div>`,
 };
 const demoOf = (p) => {
   if (!p.demo) return "";
   if (!demos[p.demo]) stop(`demo "${p.demo}" does not exist. Use one of: ${Object.keys(demos).join(", ")}`);
-  return demos[p.demo];
+  return demos[p.demo](p);
 };
 
 // Projects with screenshots get a large section. The rest are cards.
@@ -121,7 +139,7 @@ const stage = (label) => when(layers.length, `<div class="stage" data-stage data
 
 const demo = when(c.demo, `<section id="demo" class="demo" hidden>
 <div class="demo-text">
-  <h2>Set off an alert</h2>
+  <h2>${heading("demo", "Set off an alert")}</h2>
   <p>Fail five logins in ten seconds and see what a SOC analyst sees.</p>
 </div>
   ${stage("The same block. Failed logins land on the second layer, which lights up when the rule matches.")}
@@ -136,6 +154,10 @@ const user = (String(c.github ?? "").match(/^https:\/\/github\.com\/([\w-]+)\/?$
 const github = when(user, `<section id="github" data-user="${user}" hidden><h2>More on GitHub</h2><div id="github-list" class="more"></div></section>`);
 
 const updated = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+// First word on one line, the rest on the next, always in the order written in content.yaml.
+const [firstWord, ...otherWords] = String(c.name).trim().split(/\s+/);
+const nameLines = [firstWord, otherWords.join(" ")].filter(Boolean).map((line) => `<span>${esc(line)}</span>`).join(" ");
 
 const html = `<!doctype html>
 <html lang="en">
@@ -168,7 +190,7 @@ ${when(user, `<script src="/github.js" type="module"></script>`)}
 </nav>
 <header id="top"${when(!layers.length, ` class="flat"`)}>
   <div class="intro">
-    <h1>${esc(c.name)}</h1>
+    <h1>${nameLines}</h1>
     <div class="who">
       ${when(photo, `<img src="/${photo}" alt="${esc(c.name)}" width="960" height="1200" fetchpriority="high">`)}
       <div>
@@ -181,16 +203,16 @@ ${when(user, `<script src="/github.js" type="module"></script>`)}
   ${when(layers.length, `<figure>${stage("A block of rock layers. Each layer is one part of TRYME.")}<figcaption>${esc(c.layers_caption)}</figcaption></figure>`)}
 </header>
 <main>
-${when(c.now, `<section class="now"><h2>Working on now</h2><p>${esc(c.now)}</p></section>`)}
+${when(c.now, `<section class="now"><h2>${heading("now", "Working on now")}</h2><p>${esc(c.now)}</p></section>`)}
 ${demo}
-${when(features || projects, `<section id="projects"><h2>Projects</h2>${features}${when(projects, `<div class="grid">${projects}</div>`)}</section>`)}
+${when(features || projects, `<section id="projects"><h2>${heading("projects", "Projects")}</h2>${features}${when(projects, `<div class="grid">${projects}</div>`)}</section>`)}
 ${github}
-${when(skills, `<section id="skills"><h2>Skills, and where I used them</h2><div class="core-log"><div class="core" data-model="core"></div><dl class="skills">${skills}</dl></div></section>`)}
-${when(path, `<section id="path"><h2>Path so far</h2><ol class="steps">${path}</ol></section>`)}
-${when(certs || achievements, `<section id="certifications"><h2>Certificates and badges</h2>${when(certs, `<ul class="certs">${certs}</ul>`)}${when(achievements, `<ul class="certs small">${achievements}</ul>`)}</section>`)}
+${when(skills, `<section id="skills"><h2>${heading("skills", "Skills, and where I used them")}</h2><div class="core-log"><div class="core" data-model="core"></div><dl class="skills">${skills}</dl></div></section>`)}
+${when(path, `<section id="path"><h2>${heading("path", "Path so far")}</h2><ol class="steps">${path}</ol></section>`)}
+${when(certs || achievements, `<section id="certifications"><h2>${heading("certificates", "Certificates and badges")}</h2>${when(certs, `<ul class="certs">${certs}</ul>`)}${when(achievements, `<ul class="certs small">${achievements}</ul>`)}</section>`)}
 </main>
 <footer id="contact">
-  ${when(email, `<h2>Hiring for a security team?</h2>
+  ${when(email, `<h2>${heading("contact", "Hiring for a security team?")}</h2>
   <p><a class="address" href="mailto:${email}">${email}</a></p>
   <p class="copy"><button type="button" class="button" id="copy" data-email="${email}">Copy email</button><span id="copied" role="status"></span></p>`)}
   <p class="meta">Updated ${updated}</p>

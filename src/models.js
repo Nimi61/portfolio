@@ -13,7 +13,8 @@ const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
 // Desktop window and phone. A tap on the window flies across and lands on the phone.
 export function devices(el) {
   const { scene, body, camera } = room();
-  const img = document.querySelector("#tap-phone img"), slider = document.getElementById("tap-width");
+  const [img, after] = document.querySelectorAll("#tap-phone img"), slider = document.getElementById("tap-width");
+  const [DW, DH] = document.getElementById("tap").dataset.device.split(",").map(Number);
   const HIGH = 3, LABEL_H = 400, LABEL_W = 300, unit = HIGH / LABEL_H;
 
   const win = new Group();
@@ -26,15 +27,20 @@ export function devices(el) {
   const mirror = picture(img, 1, 1);
   mirror.position.z = 0.008;
   win.add(mirror);
+  const mirrorAfter = after && picture(after, 1, 1);
+  if (mirrorAfter) { mirrorAfter.position.z = 0.01; mirrorAfter.visible = false; win.add(mirrorAfter); }
 
   const phone = new Group();
-  const PW = 1.16, PH = (PW * 1920) / 1080;
+  const PH = 2.06, PW = (PH * DW) / DH;
   phone.position.set(1.6, -0.12, 0.35);
   phone.rotation.y = -0.38;
   add(phone, roundedSlab(PW + 0.16, PH + 0.22, 0.14, 0.17), matte("#24382f", { roughness: 0.35, metalness: 0.3 }));
   const glass = picture(img, PW, PH);
   glass.position.z = 0.1;
   phone.add(glass);
+  const glassAfter = after && picture(after, PW, PH);
+  if (glassAfter) { glassAfter.position.z = 0.102; glassAfter.visible = false; phone.add(glassAfter); }
+  document.addEventListener("phone-changed", ({ detail }) => { if (after) mirrorAfter.visible = glassAfter.visible = detail; });
   const mark = add(phone, new SphereGeometry(0.07, 20, 14), matte("#ff5a36", { emissive: "#ff5a36", emissiveIntensity: 0.5 }), 0, 0, 0.13);
   const ring = add(phone, new TorusGeometry(0.1, 0.018, 10, 36), new MeshBasicMaterial({ color: "#ffffff", transparent: true }), 0, 0, 0.12);
   mark.visible = ring.visible = false;
@@ -42,15 +48,19 @@ export function devices(el) {
   const flyer = add(body, new SphereGeometry(0.075, 18, 12), matte(AMBER, { emissive: AMBER, emissiveIntensity: 0.6 }));
   flyer.visible = false;
 
+  // Screens glow by themselves, so they ignore the room light.
+  for (const m of [mirror, mirrorAfter, glass, glassAfter]) if (m) m.material = new MeshBasicMaterial({ map: m.material.map });
+
   let labelW = LABEL_W, picW = 225, picH = 400;
   const layout = () => {
     labelW = Math.round((LABEL_W * slider.value) / slider.max);
-    const scale = Math.min(labelW / 1080, LABEL_H / 1920);
-    picW = Math.round(1080 * scale);
-    picH = Math.round(1920 * scale);
+    const scale = Math.min(labelW / DW, LABEL_H / DH);
+    picW = Math.round(DW * scale);
+    picH = Math.round(DH * scale);
     back.scale.x = bar.scale.x = labelW * unit + 0.1;
     pane.scale.x = labelW * unit;
     mirror.scale.set(picW * unit, picH * unit, 1);
+    mirrorAfter?.scale.copy(mirror.scale);
     dots.forEach((d, i) => { d.position.x = -(labelW * unit) / 2 + 0.1 + i * 0.16; });
     mark.visible = ring.visible = false;
   };
@@ -69,13 +79,14 @@ export function devices(el) {
   el.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    send(labelW / 2, LABEL_H / 2);
+    const b = document.getElementById("tap").dataset.button.split(",").map(Number);
+    send(labelW / 2, (LABEL_H - picH) / 2 + picH * (b.length === 4 ? (b[1] + b[3] / 2) / DH : 0.5));
   });
   document.addEventListener("tapped", ({ detail: spot }) => {
     mark.visible = ring.visible = flyer.visible = false;
     if (tube) { body.remove(tube); tube.geometry.dispose(); tube = null; }
     if (!spot) { time = 1; return; }
-    const u = spot[0] / 1080 - 0.5, v = 0.5 - spot[1] / 1920;
+    const u = spot[0] / DW - 0.5, v = 0.5 - spot[1] / DH;
     target = [u * PW, v * PH];
     body.updateMatrixWorld(true);
     from.set(u * picW * unit, v * picH * unit, 0.03);
