@@ -1,7 +1,7 @@
 // Draws every 3D model on the page with one canvas that travels with the scroll.
 import { WebGLRenderer, PCFShadowMap } from "three";
 import { block } from "./block.js";
-import { devices, card, core, medal } from "./models.js";
+import { devices, card, core, medal, shield } from "./models.js";
 
 const world = document.createElement("div");
 world.className = "world";
@@ -27,6 +27,7 @@ document.body.append(world);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const views = [
   ...block(all("[data-stage]"), labelBox),
+  ...all("[data-shield]").map(shield),
   ...all("[data-model=devices]").map(devices),
   ...all(".card [data-model]").map(card),
   ...all("[data-model=core]").map(core),

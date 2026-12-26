@@ -71,6 +71,8 @@ body { position: relative; }
 .scene-labels span { position: absolute; left: 0; top: 0; max-width: 6.5rem; font-size: 0.9375rem; line-height: 1.2; font-weight: 600; color: var(--quiet); }
 .scene-labels [data-on="true"] { color: var(--text); font-weight: 800; }
 [data-model=devices], .medal { cursor: grab; touch-action: pan-y; }
+[data-shield] { cursor: default; touch-action: pan-y; }
+.no-3d [data-shield] { display: none; }
 .has-3d .picture[data-model] svg, .has-3d .medal img { visibility: hidden; }
 .tap-3d { display: none; height: 21rem; border-radius: 10px; }
 .has-3d .tap-3d { display: block; }

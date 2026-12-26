@@ -59,6 +59,19 @@ export function rock(colour, bands = 0) {
 
 export const matte = (color, more = {}) => new MeshStandardMaterial({ color, roughness: 0.55, ...more });
 
+export function shieldGeometry(w, h, depth) {
+  const r = 0.22, s = new Shape();
+  s.moveTo(-w / 2 + r, h / 2);
+  s.lineTo(w / 2 - r, h / 2);
+  s.quadraticCurveTo(w / 2, h / 2, w / 2, h / 2 - r);
+  s.lineTo(w / 2, -h / 8);
+  s.quadraticCurveTo(w / 2, -h / 2, 0, -h / 2);
+  s.quadraticCurveTo(-w / 2, -h / 2, -w / 2, -h / 8);
+  s.lineTo(-w / 2, h / 2 - r);
+  s.quadraticCurveTo(-w / 2, h / 2, -w / 2 + r, h / 2);
+  return new ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 16 }).translate(0, 0, -depth / 2);
+}
+
 export function roundedSlab(w, h, depth, radius) {
   const x = -w / 2, y = -h / 2, r = radius, s = new Shape();
   s.moveTo(x + r, y);

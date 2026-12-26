@@ -1,6 +1,6 @@
 // The smaller 3D models: devices, project cards, skill core and medals.
 import { Mesh, Group, BoxGeometry, SphereGeometry, CylinderGeometry, CircleGeometry, TorusGeometry, TubeGeometry, PlaneGeometry, QuadraticBezierCurve3, Vector2, Vector3, Raycaster, OrthographicCamera, MeshBasicMaterial, DoubleSide } from "three";
-import { room, frame, rock, matte, roundedSlab, picture, drag, damp, clamp, lerp, calm, AMBER, ROCK } from "./kit.js";
+import { room, frame, rock, matte, roundedSlab, shieldGeometry, picture, drag, damp, clamp, lerp, calm, AMBER, MINT, OFF, ROCK } from "./kit.js";
 import { slab, surface } from "./block.js";
 
 const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
@@ -297,6 +297,50 @@ export function medal(el) {
       const pass = calm ? 0 : clamp((box.top + box.height / 2) / innerHeight - 0.5, -0.6, 0.6);
       body.rotation.set(pass * 0.7, angle + hand.turn + (calm ? 0 : 0.35 * Math.sin(now / 1500 + box.left / 90)), 0);
       frame(camera, box, 1.18, 1.18, 0.05);
+    },
+  };
+}
+
+// Demo shield: takes an amber hit per failed login, flashes on alert, seals green when blocked.
+export function shield(el) {
+  const { scene, body, camera } = room(true);
+  add(body, shieldGeometry(2.5, 2.9, 0.3), matte("#27594a", { metalness: 0.2, roughness: 0.65 }));
+  const faceM = matte("#3f8f6d", { metalness: 0.25, roughness: 0.5 });
+  const front = add(body, shieldGeometry(2.08, 2.42, 0.34), faceM, 0, 0, 0.03);
+  front.castShadow = true;
+  const marks = [-2, -1, 0, 1, 2].map((i) => {
+    const m = add(body, new SphereGeometry(0.16, 18, 12), matte(AMBER, { emissive: AMBER, emissiveIntensity: 0.6 }), i * 0.42, 0.35, 0.23);
+    m.visible = false;
+    return m;
+  });
+  const tick = new Group();
+  const tm = matte(MINT, { emissive: MINT, emissiveIntensity: 0.55 });
+  add(tick, roundedSlab(0.5, 0.17, 0.1, 0.07), tm, -0.22, -0.12, 0).rotation.z = Math.PI / 4;
+  add(tick, roundedSlab(0.98, 0.17, 0.1, 0.07), tm, 0.16, 0.06, 0).rotation.z = -Math.PI / 4;
+  tick.position.set(0, -0.05, 0.27);
+  tick.visible = false;
+  body.add(tick);
+
+  let state = "watching", failures = 0;
+  document.addEventListener("demo", ({ detail }) => { ({ state, failures } = detail); });
+
+  return {
+    el, scene, camera,
+    update(dt, now, scroll, box) {
+      const blocked = state === "blocked";
+      marks.forEach((m, i) => {
+        const on = !blocked && i < failures;
+        m.visible = on;
+        m.scale.setScalar(on ? (calm ? 1 : Math.min(1, m.scale.x + dt * 6)) : 0.001);
+      });
+      tick.visible = blocked;
+      const glow = state === "alert" ? AMBER : blocked ? MINT : OFF;
+      faceM.emissive.lerp(glow, calm ? 1 : 1 - Math.exp(-dt * 6));
+      faceM.emissiveIntensity = state === "alert" && !calm ? 0.4 + 0.25 * Math.sin(now / 110) : 0.45;
+      const shake = state === "alert" && !calm ? 0.05 * Math.sin(now / 42) : 0;
+      body.rotation.set(shake * 0.5, (calm ? 0 : 0.16 * Math.sin(now / 2200)) + shake, shake);
+      body.scale.setScalar(blocked && !calm ? 1 + 0.03 * Math.sin(now / 320) : 1);
+      frame(camera, box, 1.7, 1.95, 0.12);
     },
   };
 }

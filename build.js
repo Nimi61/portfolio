@@ -142,7 +142,7 @@ const demo = when(c.demo, `<section id="demo" class="demo" hidden>
   <h2>${heading("demo", "Set off an alert")}</h2>
   <p>Fail five logins in ten seconds. The panel reacts the way a simple SIEM rule would.</p>
 </div>
-  ${stage("The same block. Failed logins land on the second layer, which lights up when the rule matches.")}
+  <div class="stage" data-shield role="img" aria-label="A shield that takes an amber hit each time a login fails, flashes when the alarm trips, and turns green when the source is blocked."></div>
   <div class="panel">
     <ol id="demo-log" role="log" aria-live="off" aria-label="Made-up activity log"></ol>
     <div class="panel-foot"><p id="demo-status" role="status"></p><button type="button" id="demo-button" class="button">Fail a login</button></div>
