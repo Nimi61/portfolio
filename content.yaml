@@ -121,7 +121,7 @@ projects:
   - name: This website
     status: JavaScript and three.js
     summary: Built by hand with three.js. Strict security headers, no trackers, no analytics.
-    picture: window
+    picture: web
     details:
       - A content security policy blocks any script that is not part of the site.
       - Every 3D model is built from code and drawn live, including the rock core beside my skills.

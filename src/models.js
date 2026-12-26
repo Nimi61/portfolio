@@ -1,5 +1,5 @@
 // The smaller 3D models: devices, project cards, skill core and medals.
-import { Mesh, Group, BoxGeometry, SphereGeometry, CylinderGeometry, CircleGeometry, TorusGeometry, TubeGeometry, PlaneGeometry, QuadraticBezierCurve3, Vector2, Vector3, Raycaster, OrthographicCamera, MeshBasicMaterial, DoubleSide } from "three";
+import { Mesh, Group, BoxGeometry, SphereGeometry, CylinderGeometry, CircleGeometry, TorusGeometry, TubeGeometry, PlaneGeometry, IcosahedronGeometry, EdgesGeometry, LineSegments, LineBasicMaterial, QuadraticBezierCurve3, Vector2, Vector3, Raycaster, OrthographicCamera, MeshBasicMaterial, DoubleSide } from "three";
 import { room, frame, rock, matte, roundedSlab, shieldGeometry, picture, drag, damp, clamp, lerp, calm, AMBER, MINT, OFF, ROCK } from "./kit.js";
 import { slab, surface } from "./block.js";
 
@@ -205,7 +205,25 @@ function phoneOnly(body) {
   return { size: [1.6, 1.45], move(dt, now) { dot.scale.setScalar(calm ? 1 : 1 + 0.25 * Math.sin(now / 400)); } };
 }
 
-const shapes = { siem, samples, window: windowPanes, phone: phoneOnly };
+// A spinning wireframe solid with an orbiting node: stands for the hand-built 3D site.
+function web3d(body) {
+  const wire = new LineSegments(new EdgesGeometry(new IcosahedronGeometry(1.15, 0)), new LineBasicMaterial({ color: "#8fd9b4" }));
+  body.add(wire);
+  const coreMesh = add(body, new IcosahedronGeometry(0.6, 0), matte("#3f8f6d", { emissive: "#3f8f6d", emissiveIntensity: 0.3 }));
+  const node = add(body, new SphereGeometry(0.11, 16, 12), matte(AMBER, { emissive: AMBER, emissiveIntensity: 0.55 }));
+  return {
+    size: [1.75, 1.6],
+    move(dt, now) {
+      const spin = calm ? 0 : now / 3200;
+      wire.rotation.set(Math.sin(now / 4200) * 0.3, spin, 0);
+      coreMesh.rotation.copy(wire.rotation);
+      const a = calm ? 0.6 : now / 950;
+      node.position.set(Math.cos(a) * 1.35, Math.sin(now / 1600) * 0.45, Math.sin(a) * 1.35);
+    },
+  };
+}
+
+const shapes = { siem, samples, window: windowPanes, phone: phoneOnly, web: web3d };
 
 export function card(el) {
   const { scene, body, camera } = room();
