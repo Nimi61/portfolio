@@ -108,6 +108,16 @@ projects:
       - Wrote Sigma and SPL detection rules that flagged the test run and stayed quiet during normal browsing.
     link: https://github.com/Nimi61/portfolio/blob/main/docs/self-pentest.md
 
+  - name: Cold Boot, digital forensics (TryHackMe)
+    status: TryHackMe forensics room
+    summary: A hands-on forensics room. Rebuild a seized PC from the genuine parts, boot it, and recover an evidence file from memory.
+    details:
+      - Read each component's evidence tag and picked the seven real parts, leaving out the planted decoys.
+      - Rebuilt and booted the machine, then recovered the forensic report from the desktop.
+      - The report showed remote access through a compromised VPN; the evidence came from a cold-boot memory image.
+      - Reinforced why memory matters in forensics - data lingers in RAM for a short time after power-off.
+    link: https://github.com/Nimi61/portfolio/blob/main/docs/investigations/cold-boot-thm.md
+
   - name: This website
     status: JavaScript and three.js
     summary: Built by hand with three.js. Strict security headers, no trackers, no analytics.
