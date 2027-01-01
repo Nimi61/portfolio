@@ -70,10 +70,10 @@ body { position: relative; }
 .scene-labels { position: absolute; inset: 0 0 auto; height: 100lvh; overflow: hidden; }
 .scene-labels span { position: absolute; left: 0; top: 0; max-width: 6.5rem; font-size: 0.9375rem; line-height: 1.2; font-weight: 600; color: var(--quiet); }
 .scene-labels [data-on="true"] { color: var(--text); font-weight: 800; }
-[data-model=devices], .medal { cursor: grab; touch-action: pan-y; }
+[data-model=devices] { cursor: grab; touch-action: pan-y; }
 [data-shield] { cursor: default; touch-action: pan-y; }
 .no-3d [data-shield] { display: none; }
-.has-3d .picture[data-model] svg, .has-3d .medal img { visibility: hidden; }
+.has-3d .picture[data-model] svg { visibility: hidden; }
 .tap-3d { display: none; height: 21rem; border-radius: 10px; }
 .has-3d .tap-3d { display: block; }
 .has-3d .tap-screens { display: none; }
@@ -145,9 +145,6 @@ section { padding-block: 3rem; }
 
 .core-log { margin-top: 1.75rem; }
 .core { display: none; }
-.has-3d .core-log { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; }
-.has-3d .core { display: block; }
-.has-3d .skills div { min-height: 9rem; align-content: center; }
 .skills [data-on="true"] dt { color: var(--link); }
 .skills { display: grid; }
 .skills div { display: grid; gap: 0.3rem 2rem; padding-block: 1.1rem; border-top: 1px solid var(--line); }
@@ -206,12 +203,12 @@ dialog::backdrop { background: rgb(5 14 11 / 0.7); }
 .certs { display: grid; gap: 2rem; margin-top: 1.75rem; padding: 0; list-style: none; }
 .certs li { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; }
 .certs li > div:only-child { grid-column: 1 / -1; }
-.medal { width: clamp(7rem, 30vw, 12rem); }
+.badge { width: clamp(7rem, 30vw, 12rem); }
 .certs img { display: block; width: 100%; height: auto; }
 .certs div { display: grid; gap: 0.35rem; max-width: 36rem; }
 .certs.small { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .certs.small li { grid-template-columns: 1fr; gap: 0.75rem; align-content: start; }
-.certs.small .medal { width: 8rem; margin-left: -0.5rem; }
+.certs.small .badge { width: 8rem; margin-left: -0.5rem; }
 .certs.small h3 { font-size: 1.0625rem; }
 .certs.small .meta { font-size: 0.9375rem; line-height: 1.4; }
 
@@ -233,8 +230,7 @@ footer .meta { margin-top: 1.5rem; }
   .stage { height: 38rem; }
   .demo .stage { height: 33rem; }
   .tap-3d { height: 28rem; }
-  .has-3d .core-log { grid-template-columns: 11rem 1fr; gap: 2rem; }
-  .certs.small .medal { width: 10rem; }
+  .certs.small .badge { width: 10rem; }
   section { padding-block: 4.5rem; }
   .now { padding-block: 2rem; grid-template-columns: 11rem 1fr; align-items: baseline; }
   .demo { grid-template-columns: 1fr 1fr; gap: 0 3rem; }
@@ -265,3 +261,15 @@ footer .meta { margin-top: 1.5rem; }
   nav { padding-left: 0; }
   nav a { padding-inline: 0.3rem; font-size: 0.8125rem; }
 }
+
+/* Flat detection-pipeline diagram in the hero */
+.pipeline { align-self: center; margin: 0; }
+.pipeline ol { list-style: none; margin: 0; padding: 0; }
+.pipeline li { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line); background: var(--panel); }
+.pipeline li:first-child { border-radius: 14px 14px 0 0; }
+.pipeline li:last-child { border-radius: 0 0 14px 14px; }
+.pipeline li + li { border-top: none; }
+.pipeline .pn { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.95rem; color: var(--page); background: var(--link); }
+.pipeline .pl { font-weight: 600; font-size: 1.0625rem; }
+.pipeline figcaption { margin-top: 1rem; color: var(--quiet); font-size: 0.9375rem; line-height: 1.5; max-width: 26rem; }
+.badge img { display: block; width: 100%; height: auto; }

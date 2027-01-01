@@ -26,7 +26,7 @@ document.body.append(world);
 
 const all = (selector) => [...document.querySelectorAll(selector)];
 const views = [
-  ...block(all("[data-stage]"), labelBox),
+  ...(all("[data-stage]").length ? block(all("[data-stage]"), labelBox) : []),
   ...all("[data-shield]").map(shield),
   ...all("[data-model=devices]").map(devices),
   ...all(".card [data-model]").map(card),

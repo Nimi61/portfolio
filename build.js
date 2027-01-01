@@ -120,7 +120,7 @@ const entries = (items) => list(items).map((j) => `<li class="step">
 </li>`).join("");
 const awards = (items, shape) => list(items).map((x) => (typeof x === "string" ? { name: x } : x)).map((x) => {
   return `<li>
-  ${x.badge ? `<div class="medal" data-model="${shape}"><img src="${upload(x.badge)}" alt="" width="360" height="360"></div>` : ""}
+  ${x.badge ? `<div class="badge"><img src="${upload(x.badge)}" alt="" width="360" height="360"></div>` : ""}
   <div><h3>${esc(x.name)}</h3>
   ${when(x.issuer || x.date, `<p class="meta">${esc([x.issuer, x.date].filter(Boolean).join(", "))}</p>`)}
   ${when(x.note, `<p>${esc(x.note)}</p>`)}
@@ -136,6 +136,10 @@ const path = entries(c.experience) + entries(c.training) + entries(c.education);
 const layers = list(c.layers);
 if (layers.length && (layers.length < 3 || layers.length > 6)) stop('"layers" needs 3 to 6 names, or none to turn the 3D block off.');
 const stage = (label) => when(layers.length, `<div class="stage" data-stage data-layers="${esc(JSON.stringify(layers))}" role="img" aria-label="${label}"><img class="poster" src="/block.png" alt=""></div>`);
+const pipeline = when(layers.length, `<figure class="pipeline" role="img" aria-label="The TRYME detection pipeline: ${esc(layers.join(" to "))}.">
+  <ol>${layers.map((l, i) => `<li><span class="pn">${i + 1}</span><span class="pl">${esc(l)}</span></li>`).join("")}</ol>
+  <figcaption>${esc(c.layers_caption)}</figcaption>
+</figure>`);
 
 const demo = when(c.demo, `<section id="demo" class="demo" hidden>
 <div class="demo-text">
@@ -200,14 +204,14 @@ ${when(user, `<script src="/github.js" type="module"></script>`)}
       </div>
     </div>
   </div>
-  ${when(layers.length, `<figure>${stage("A block of rock layers. Each layer is one part of TRYME.")}<figcaption>${esc(c.layers_caption)}</figcaption></figure>`)}
+  ${pipeline}
 </header>
 <main>
 ${when(c.now, `<section class="now"><h2>${heading("now", "Working on now")}</h2><p>${esc(c.now)}</p></section>`)}
 ${demo}
 ${when(features || projects, `<section id="projects"><h2>${heading("projects", "Projects")}</h2>${features}${when(projects, `<div class="grid">${projects}</div>`)}</section>`)}
 ${github}
-${when(skills, `<section id="skills"><h2>${heading("skills", "Skills, and where I used them")}</h2><div class="core-log"><div class="core" data-model="core"></div><dl class="skills">${skills}</dl></div></section>`)}
+${when(skills, `<section id="skills"><h2>${heading("skills", "Skills, and where I used them")}</h2><div class="core-log"><dl class="skills">${skills}</dl></div></section>`)}
 ${when(path, `<section id="path"><h2>${heading("path", "Path so far")}</h2><ol class="steps">${path}</ol></section>`)}
 ${when(certs || achievements, `<section id="certifications"><h2>${heading("certificates", "Certificates and badges")}</h2>${when(certs, `<ul class="certs">${certs}</ul>`)}${when(achievements, `<ul class="certs small">${achievements}</ul>`)}</section>`)}
 </main>

@@ -40,7 +40,7 @@ addEventListener("resize", mark);
 mark();
 
 // The 3D models. Loaded last so the words appear first, and skipped where 3D is not supported.
-if (document.querySelector("[data-stage]")) {
+if (document.querySelector("[data-stage], [data-shield], [data-model]")) {
   try {
     if (!document.createElement("canvas").getContext("webgl2")) throw new Error("No WebGL");
     await import("/scene.js");

@@ -27,7 +27,7 @@ headings:
 # The second layer is the one that catches failed logins in the demo.
 # To turn the 3D off, write:  layers: []
 layers: [Collect logs, Match rules, Spot odd behaviour, Respond]
-layers_caption: TRYME is the SIEM I'm building. Each layer handles one part of the pipeline. Drag it around.
+layers_caption: TRYME is the SIEM I'm building. Each layer handles one part of the pipeline, from collecting logs to responding.
 
 # The interactive login demo. Change to false to hide it.
 demo: true
@@ -53,7 +53,6 @@ projects:
   - name: TRYME
     status: Under construction
     summary: A SIEM I'm building from scratch. Still early, but the aim is log collection, detection and response in one place.
-    picture: siem
     details:
       - "Planned layers: collect and normalise logs, match them against correlation rules, spot unusual behaviour and known bad indicators, then respond by policy."
       - The code is not public yet.
@@ -62,7 +61,6 @@ projects:
   - name: Android QR Kali Lab
     status: Python, PyQt5, OpenCV and ADB
     summary: Mirrors an Android phone on a Kali Linux desktop and lets you control it with the mouse. Written in Python.
-    picture: phone
     details:
       - Mirrors the screen by asking the phone for a fresh picture every 0.4 seconds over ADB.
       - Works out exactly where a click lands on the phone, even when the window has empty space around the picture.
@@ -88,7 +86,6 @@ projects:
   - name: Groundwater health risk study
     status: Final year research
     summary: Tested 40 water samples from Ifaki Ekiti for heavy metals and scored the health risk. The model shows the 36 wells and 4 deeper boreholes as a diagram, not a map.
-    picture: samples
     details:
       - Collected samples from 36 hand dug wells and 4 boreholes, following APHA and ASTM standards.
       - Scored each site with the Water Quality Index, from excellent to unsuitable for drinking.
@@ -100,7 +97,6 @@ projects:
   - name: Self-pentest and hardening
     status: nmap, ffuf, Nikto, Sigma
     summary: I scanned a local copy of this site, checked that the logs picked up the scans, and fixed the one problem I found. The scanning stayed on the local copy, never the live site.
-    picture: window
     details:
       - Tested a local copy with nmap, ffuf and Nikto; all six security headers held and no private files were exposed.
       - Found one weakness - the auto GitHub list trusted the link each repo reported, so a tampered response could place an unexpected link. Fixed to allow only github.com addresses.
@@ -121,7 +117,6 @@ projects:
   - name: This website
     status: JavaScript and three.js
     summary: Built by hand with three.js. Strict security headers, no trackers, no analytics.
-    picture: web
     details:
       - A content security policy blocks any script that is not part of the site.
       - Every 3D model is built from code and drawn live, including the rock core beside my skills.
